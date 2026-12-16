@@ -1,7 +1,11 @@
 import http from "node:http";
 import fs from "node:fs";
 import path from "node:path";
+import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
+
+const require = createRequire(import.meta.url);
+const quota = require("../api/global-chat-quota.js");
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const types = {
@@ -22,6 +26,10 @@ const types = {
 const server = http.createServer((req, res) => {
   const url = new URL(req.url, "http://127.0.0.1");
   let pathname = decodeURIComponent(url.pathname);
+  if (pathname === "/api/global-chat-quota" || pathname === "/api/global-chat-quota/") {
+    quota(req, res);
+    return;
+  }
   if (pathname.includes("..")) {
     res.writeHead(400);
     res.end("Bad request");

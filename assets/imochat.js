@@ -50,6 +50,35 @@
     return "OTHER";
   }
 
+  function flagUrl(code) {
+    if (window.ImoChatPlaces && window.ImoChatPlaces.flagUrl) return window.ImoChatPlaces.flagUrl(code);
+    return "/assets/flags/" + String(code || "ke").toLowerCase() + ".svg";
+  }
+
+  function faceUrl(name) {
+    var label = String(name || "A");
+    var n = 0;
+    for (var i = 0; i < label.length; i++) n = (n + label.charCodeAt(i) * (i + 3)) % 997;
+    var skins = ["#f6d3b4", "#e4b48a", "#c68642", "#8d5524", "#5c3317"];
+    var hairs = ["#1c140d", "#3b2414", "#6d4428", "#22160f", "#4a2c1a"];
+    var tops = ["#1d4f91", "#246247", "#8a5a12", "#62456f", "#b5523a", "#163e73"];
+    var skin = skins[n % skins.length];
+    var hair = hairs[Math.floor(n / 5) % hairs.length];
+    var top = tops[Math.floor(n / 7) % tops.length];
+    var flip = n % 2 ? "1" : "-1";
+    var svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80">'
+      + '<rect width="80" height="80" rx="40" fill="' + top + '"/>'
+      + '<path d="M16 78c6-18 14-26 24-26s18 8 24 26" fill="' + skin + '"/>'
+      + '<g transform="translate(40 36) scale(' + flip + ' 1) translate(-40 -36)">'
+      + '<circle cx="40" cy="34" r="15" fill="' + skin + '"/>'
+      + '<path d="M25 32c1-16 29-18 33-1-1 7-6 3-9 1-5-7-16-6-19 1-2 3-6 5-5-1z" fill="' + hair + '"/>'
+      + '<ellipse cx="34" cy="35" rx="1.5" ry="1.8" fill="#1c2433"/>'
+      + '<ellipse cx="46" cy="35" rx="1.5" ry="1.8" fill="#1c2433"/>'
+      + '<path d="M35 42c2.2 2 7.6 2 10 0" fill="none" stroke="#7a3e2a" stroke-width="1.3" stroke-linecap="round"/>'
+      + "</g></svg>";
+    return "data:image/svg+xml," + encodeURIComponent(svg);
+  }
+
   function bonusCopy(region) {
     if (region === "KE" || region === "UG") {
       return {
@@ -581,36 +610,20 @@
     var peopleStart = 0;
     var messageStart = 0;
     var typingIndex = 0;
-    var people = [
-      { name: "Emily", country: "US" },
-      { name: "Daniel", country: "CA" },
-      { name: "Anna", country: "DE" },
-      { name: "James", country: "GB" },
-      { name: "Sophia", country: "AU" },
-      { name: "David", country: "FR" },
-      { name: "Emma", country: "NL" },
-      { name: "Lars", country: "SE" },
-      { name: "Ingrid", country: "NO" },
-      { name: "Marco", country: "IT" },
-      { name: "Grace", country: "UG" },
-      { name: "Sarah", country: "KE" }
+    var places = window.ImoChatPlaces || null;
+    var people = places && places.previewPeople && places.previewPeople.length ? places.previewPeople : [
+      { name: "Amina", country: "KE", countryName: "Kenya" },
+      { name: "Grace", country: "UG", countryName: "Uganda", photo: "grace" },
+      { name: "Neema", country: "TZ", countryName: "Tanzania" },
+      { name: "Chioma", country: "NG", countryName: "Nigeria" },
+      { name: "Ama", country: "GH", countryName: "Ghana" }
     ];
-    var messages = [
-      { name: "Emily", country: "US", text: "Hi! Can someone teach me basic Swahili?" },
-      { name: "David", country: "FR", text: "Habari! I want to practise my Swahili." },
-      { name: "Emma", country: "NL", text: "How do you say 'How are you?' in Swahili?" },
-      { name: "Anna", country: "DE", text: "Habari! Please teach me a simple Swahili greeting." },
-      { name: "Sarah", country: "KE", text: "Habari from Kenya. Asante means thank you." },
-      { name: "Lars", country: "SE", text: "Can we practise Swahili together? I know a few words." },
-      { name: "Sophia", country: "AU", text: "What does Karibu mean in Swahili?" },
-      { name: "James", country: "GB", text: "I am learning Swahili greetings. Anyone free to help?" },
-      { name: "Marco", country: "IT", text: "Ciao! How do I say hello in Swahili?" },
-      { name: "Daniel", country: "CA", text: "I would love to practise Swahili with someone from Kenya." },
-      { name: "Grace", country: "UG", text: "I can also share one simple Luganda greeting: Oli otya?" },
-      { name: "Anna", country: "DE", text: "After Swahili, I would like just a little Luganda too." },
-      { name: "Emily", country: "US", text: "Hello everyone. Where are you chatting from today?" },
-      { name: "Ingrid", country: "NO", text: "Hello from Norway. Just saying hi." },
-      { name: "James", country: "GB", text: "Anyone watching football tonight?" }
+    var messages = places && places.previewLines && places.previewLines.length ? places.previewLines : [
+      { name: "Amina", country: "KE", text: "Habari from Kenya. Asante means thank you." },
+      { name: "Grace", country: "UG", text: "Oli otya? That is hello in Luganda." },
+      { name: "Neema", country: "TZ", text: "Karibu. I can share a Swahili greeting." },
+      { name: "Chioma", country: "NG", text: "Kedu? That is how are you in Igbo." },
+      { name: "Ama", country: "GH", text: "Maakye from Ghana. Medaase means thank you in Twi." }
     ];
     var tickerIcons = {
       join: '<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="6" cy="5.2" r="2.1" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M2.6 13c.4-2.1 1.8-3.2 3.4-3.2s3 .1 3.4 3.2" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><path d="M11 6.2v3.6M9.2 8h3.6" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>',
@@ -619,19 +632,13 @@
       activity: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2.2l1.4 3 3.3.4-2.4 2.2.7 3.3L8 9.5 4.9 11.1l.7-3.3L3.2 5.6l3.3-.4z" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg>',
       bonus: '<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2.4" y="7" width="11.2" height="6.4" rx="1" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M8 7v6.4M2.4 9.2h11.2" stroke="currentColor" stroke-width="1.3"/><path d="M8 7C6.8 4.8 4.6 5 4.6 6.4S7 7 8 7s2.4-1.4 3.4-.6S9.2 4.8 8 7z" fill="none" stroke="currentColor" stroke-width="1.2"/></svg>'
     };
-    var activities = [
-      { country: "UG", kind: "join", text: "James from Uganda joins ImoChat." },
-      { country: "KE", kind: "register", text: "Sarah from Kenya registers an account." },
-      { country: "TZ", kind: "chat", text: "Grace from Tanzania opens a Swahili practice chat." },
-      { country: "CA", kind: "chat", text: "Emily from Canada opens a Swahili practice chat." },
-      { country: "KE", kind: "bonus", text: "Sarah from Kenya may qualify for KSH 300." },
-      { country: "US", kind: "activity", text: "Daniel from the USA tries an activity." },
-      { country: "DE", kind: "join", text: "Anna from Germany joins ImoChat." },
-      { country: "GB", kind: "activity", text: "Michael from the UK tries an activity." },
-      { country: "AU", kind: "chat", text: "Sophia from Australia says hello." },
-      { country: "FR", kind: "register", text: "David from France registers an account." },
-      { country: "NL", kind: "join", text: "Sarah from the Netherlands joins ImoChat." },
-      { country: "KE", kind: "activity", text: "James from Kenya practises a Swahili greeting." }
+    var activities = places && places.ticker && places.ticker.length ? places.ticker : [
+      { country: "UG", kind: "join", text: "Grace from Uganda joins a language chat." },
+      { country: "KE", kind: "chat", text: "Amina from Kenya shares a Swahili greeting." },
+      { country: "NG", kind: "chat", text: "Chioma from Nigeria shares an Igbo hello." },
+      { country: "GH", kind: "activity", text: "Ama from Ghana practises a Twi greeting." },
+      { country: "ZA", kind: "join", text: "Thabo from South Africa says Sawubona." },
+      { country: "KE", kind: "bonus", text: "Kenya accounts may qualify for KSH 300." }
     ];
     var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -675,19 +682,31 @@
     }
 
     function setFlag(img, code) {
-      var next = "/assets/flags/" + code.toLowerCase() + ".svg";
+      var next = flagUrl(code);
       if (img.getAttribute("src") !== next) img.src = next;
+      var country = places && places.country ? places.country(code) : null;
+      img.alt = country ? country.name : "";
     }
 
     function setPortrait(box, person) {
       var img = box.querySelector("img");
-      var next = "/assets/promo/" + person.name.toLowerCase() + ".jpg";
-      if (img.getAttribute("src") === next) return;
-      img.onerror = function () {
-        img.onerror = null;
-        img.src = "/assets/promo/fallback.jpg";
-      };
-      img.src = next;
+      var next = person.photo ? "/assets/promo/" + person.photo + ".jpg" : faceUrl(person.name);
+      if (img.getAttribute("src") !== next) {
+        img.onerror = function () {
+          img.onerror = null;
+          img.src = faceUrl(person.name);
+        };
+        img.src = next;
+      }
+      box.classList.toggle("is-recent", !!person.recent);
+    }
+
+    function setStatus(node, person) {
+      var label = node.querySelector(".lgc-online");
+      if (!label) return;
+      var recent = !!(person && person.recent);
+      label.textContent = recent ? "Active a few minutes ago" : "Online";
+      label.classList.toggle("is-recent", recent);
     }
 
     membersEl.innerHTML = "";
@@ -698,14 +717,17 @@
       var item = document.createElement("li");
       item.className = "lgc-member";
       item.appendChild(portrait("lgc-avatar-lg"));
+      var idRow = document.createElement("span");
+      idRow.className = "lgc-member-id";
+      idRow.appendChild(flagNode());
       var name = document.createElement("span");
       name.className = "lgc-member-name";
-      item.appendChild(name);
+      idRow.appendChild(name);
+      item.appendChild(idRow);
       var online = document.createElement("span");
       online.className = "lgc-online";
       online.textContent = "Online";
       item.appendChild(online);
-      item.appendChild(flagNode());
       membersEl.appendChild(item);
     }
 
@@ -788,6 +810,8 @@
         setPortrait(slot.querySelector(".lgc-avatar"), person);
         nameEl.textContent = person.name;
         setFlag(slot.querySelector(".lgc-flag"), person.country);
+        setStatus(slot, person);
+        slot.title = person.name + (person.countryName ? ", " + person.countryName : "");
         if (animate) soften(slot);
       }
     }
@@ -799,9 +823,11 @@
         var row = rows[i];
         var strong = row.querySelector("strong");
         if (strong.textContent === sample.name && row.querySelector(".lgc-msg").textContent === sample.text) continue;
-        setPortrait(row.querySelector(".lgc-avatar"), personByName(sample.name));
+        var speaker = personByName(sample.name);
+        setPortrait(row.querySelector(".lgc-avatar"), speaker);
         strong.textContent = sample.name;
         setFlag(row.querySelector(".lgc-flag"), sample.country);
+        setStatus(row, speaker);
         row.querySelector(".lgc-msg").textContent = sample.text;
         if (animate) soften(row.querySelector(".lgc-msg"));
       }
@@ -821,6 +847,7 @@
         setPortrait(typingRow.querySelector(".lgc-avatar"), person);
         strong.textContent = person.name;
         setFlag(typingRow.querySelector(".lgc-flag"), person.country);
+        setStatus(typingRow, person);
         if (animate) soften(typingRow);
       }
     }
@@ -928,7 +955,7 @@
     var trigger = document.querySelector("[data-preview-chat]");
     if (!trigger) return;
 
-    var STORE = "imochat.liveChat";
+    var STORE = "imochat.liveChat.v2";
     var FREE = 3;
     var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     var partners = [
@@ -940,7 +967,7 @@
       { id: "jabari", name: "Jabari", gender: "male", country: "TZ", countryName: "Tanzania" },
       { id: "chioma", name: "Chioma", gender: "female", country: "NG", countryName: "Nigeria" },
       { id: "tunde", name: "Tunde", gender: "male", country: "NG", countryName: "Nigeria" },
-      { id: "ama", name: "Ama", gender: "female", country: "GH", countryName: "Ghana" },
+      { id: "ama", name: "Ama", gender: "female", country: "GH", countryName: "Ghana", photo: "ama" },
       { id: "kwame", name: "Kwame", gender: "male", country: "GH", countryName: "Ghana" },
       { id: "mbala", name: "Mbala", gender: "female", country: "CM", countryName: "Cameroon" },
       { id: "etienne", name: "Etienne", gender: "male", country: "CM", countryName: "Cameroon" },
@@ -957,7 +984,13 @@
       { id: "emma", name: "Emma", gender: "female", country: "NL", countryName: "Netherlands", photo: "emma" },
       { id: "lars", name: "Lars", gender: "male", country: "SE", countryName: "Sweden", photo: "lars" },
       { id: "ingrid", name: "Ingrid", gender: "female", country: "NO", countryName: "Norway", photo: "ingrid" },
-      { id: "marco", name: "Marco", gender: "male", country: "IT", countryName: "Italy", photo: "marco" }
+      { id: "marco", name: "Marco", gender: "male", country: "IT", countryName: "Italy", photo: "marco" },
+      { id: "aline", name: "Aline", gender: "female", country: "RW", countryName: "Rwanda", photo: "aline" },
+      { id: "tariro", name: "Tariro", gender: "female", country: "ZW", countryName: "Zimbabwe", photo: "tariro" },
+      { id: "thabo", name: "Thabo", gender: "male", country: "ZA", countryName: "South Africa", photo: "thabo" },
+      { id: "hanna", name: "Hanna", gender: "female", country: "ET", countryName: "Ethiopia", photo: "hanna" },
+      { id: "fatou", name: "Fatou", gender: "female", country: "SN", countryName: "Senegal", photo: "fatou" },
+      { id: "selma", name: "Selma", gender: "female", country: "NA", countryName: "Namibia", photo: "selma" }
     ];
     var hues = { KE: "#246247", UG: "#8a5a12", TZ: "#1d4f91", NG: "#1c2433", GH: "#b5523a", CM: "#62456f", ZM: "#246247", GB: "#1d4f91", US: "#1c2433", CA: "#b5523a", AU: "#246247", DE: "#62456f", FR: "#1d4f91", NL: "#b7791f", SE: "#1c2433", NO: "#1d4f91", IT: "#b5523a" };
     var swahili = [
@@ -1069,7 +1102,7 @@
     function loadOrCreate() {
       var saved = read(STORE, null);
       var partner = saved && partnerById(saved.partnerId);
-      var topicOk = saved && (saved.topic === "swahili" || saved.topic === "luganda" || saved.topic === "english");
+      var topicOk = saved && typeof saved.topic === "string" && saved.topic;
       if (partner && topicOk && Array.isArray(saved.messages)) {
         saved.sent = Math.max(0, Math.min(FREE, Number(saved.sent) || 0));
         return saved;
@@ -1087,9 +1120,9 @@
     }
 
     function counterText(sent) {
-      var left = FREE - sent;
-      if (left === 1) return "1 free message remaining";
-      return left + " free messages remaining";
+      var left = Math.max(0, FREE - sent);
+      if (left === 1) return "1 free message";
+      return left + " free messages";
     }
 
     function letterNode(partner) {
@@ -1108,7 +1141,7 @@
       flag.alt = "";
       flag.width = 18;
       flag.height = 12;
-      flag.src = "/assets/flags/" + partner.country.toLowerCase() + ".svg";
+      flag.src = flagUrl(partner.country);
       metaEl.appendChild(flag);
       var place = document.createElement("span");
       place.textContent = partner.countryName;
@@ -1139,7 +1172,9 @@
       presence.setAttribute("aria-hidden", "true");
       box.appendChild(presence);
       avatarSlot.appendChild(box);
+      var left = Math.max(0, FREE - session.sent);
       countEl.textContent = counterText(session.sent);
+      countEl.classList.toggle("is-live", left > 0);
     }
 
     function render() {
@@ -1205,26 +1240,42 @@
       return match[1].replace(/[?.!"']+$/g, "").replace(/^(a |the |please )/, "").trim();
     }
 
-    function opening(data, partner) {
-      if (data.topic === "swahili") {
-        return pick([
-          "Hello! Can you teach me Swahili?",
-          "Hi, I am " + partner.name + " from " + placeName(partner) + ". I would love to learn some Swahili.",
-          "Habari! I am trying to learn Swahili. Can you help me?"
-        ], partner.id + "sw");
+    function languageName(data) {
+      var pack = window.ImoChatPlaces && data.languageId ? window.ImoChatPlaces.pack(data.languageId) : null;
+      if (pack) return pack.name;
+      if (data.topic === "luganda") return "Luganda";
+      if (data.topic === "swahili") return "Swahili";
+      return "English";
+    }
+
+    function phraseTable(data) {
+      if (data.topic === "luganda" && data.languageId !== "lg" && !data.languageId) return luganda;
+      if (data.topic === "swahili" && !data.languageId) return swahili;
+      var pack = window.ImoChatPlaces && data.languageId ? window.ImoChatPlaces.pack(data.languageId) : null;
+      if (pack && data.languageId !== "en") {
+        return pack.rows.map(function (row) {
+          return { keys: [row.en.toLowerCase()], phrase: row.local, note: row.tip };
+        });
       }
-      if (data.topic === "luganda") {
+      if (data.topic === "luganda") return luganda;
+      if (data.topic === "swahili") return swahili;
+      return null;
+    }
+
+    function opening(data, partner) {
+      var lang = languageName(data);
+      if (data.topic === "english" || data.languageId === "en") {
         return pick([
-          "Hi! Can you teach me Luganda?",
-          "Hello, I am " + partner.name + " from " + placeName(partner) + ". I want to learn a little Luganda.",
-          "Can you teach me how to say hello in Luganda?"
-        ], partner.id + "lg");
+          "Hello! How are you today?",
+          "Hi, I am " + partner.name + " from " + placeName(partner) + ". How is your day going?",
+          "Hello from " + placeName(partner) + ". What shall we talk about?"
+        ], partner.id + "en");
       }
       return pick([
-        "Hello! How are you today?",
-        "Hi, I am " + partner.name + " from " + placeName(partner) + ". How is your day going?",
-        "Hello from " + placeName(partner) + ". What shall we talk about?"
-      ], partner.id + "en");
+        "Hello! Can you teach me " + lang + "?",
+        "Hi, I am " + partner.name + " from " + placeName(partner) + ". I would love to learn some " + lang + ".",
+        "Can you help me practise a simple " + lang + " greeting?"
+      ], partner.id + lang);
     }
 
     function taughtPhrase(table, raw) {
@@ -1251,8 +1302,8 @@
     }
 
     function learnerReply(data, partner, norm, raw) {
-      var table = data.topic === "luganda" ? luganda : swahili;
-      var lang = data.topic === "luganda" ? "Luganda" : "Swahili";
+      var table = phraseTable(data) || swahili;
+      var lang = languageName(data);
       var say = extractSay(raw.toLowerCase());
       if (say) {
         var asked = findPhrase(table, say);
@@ -1400,8 +1451,8 @@
     function compose(data, raw) {
       var partner = partnerById(data.partnerId);
       var norm = raw.toLowerCase().replace(/[!?.,]/g, " ").replace(/\s+/g, " ").trim();
-      if (data.topic === "swahili" || data.topic === "luganda") return learnerReply(data, partner, norm, raw);
-      return socialReply(partner, norm, raw);
+      if (data.topic === "english" || data.languageId === "en") return socialReply(partner, norm, raw);
+      return learnerReply(data, partner, norm, raw);
     }
 
     function delayFor(text) {
@@ -1448,6 +1499,364 @@
       enqueuePartner(opening(session, partnerById(session.partnerId)), "");
     }
 
+    var places = window.ImoChatPlaces;
+    var setup = null;
+    var pickedCode = "";
+    var pickedLang = "";
+    var countryTab = "africa";
+    var learnGroup = "all";
+    var practiceAt = 0;
+    var sending = false;
+    var groupNames = { all: "All", greet: "Greetings", daily: "Everyday", intro: "Introductions", ask: "Questions" };
+
+    function postQuota(body) {
+      var payload = JSON.stringify(body);
+      function send(url, hops) {
+        return fetch(url, {
+          method: "POST",
+          credentials: "same-origin",
+          redirect: "manual",
+          headers: { "content-type": "application/json" },
+          body: payload
+        }).then(function (res) {
+          if (hops < 2 && (res.status === 301 || res.status === 302 || res.status === 307 || res.status === 308)) {
+            var next = res.headers.get("Location");
+            if (next) return send(new URL(next, window.location.href).href, hops + 1);
+          }
+          if (res.status !== 200 && res.status !== 403) throw new Error("quota");
+          return res.json();
+        });
+      }
+      return send("/api/global-chat-quota", 0);
+    }
+
+    function acceptVisitorMessage(text) {
+      session.messages.push({ from: "you", text: text.slice(0, 400) });
+      save(session);
+      input.value = "";
+      render();
+      queueReply(text);
+    }
+
+    function speak(text, voice) {
+      if (!window.speechSynthesis || !text) return;
+      var utter = new SpeechSynthesisUtterance(String(text).replace(/\([^)]*\)/g, " "));
+      if (voice) utter.lang = voice;
+      window.speechSynthesis.cancel();
+      window.speechSynthesis.speak(utter);
+    }
+
+    function mountSetup() {
+      if (setup) return;
+      setup = document.createElement("div");
+      setup.className = "pc-overlay";
+      setup.hidden = true;
+      setup.innerHTML = '<section class="pc-sheet pc-setup" role="dialog" aria-modal="true" aria-labelledby="pc-setup-title"><header class="pc-head"><button class="pc-close" type="button" data-setup-close>Close</button><h2 id="pc-setup-title">Choose your country</h2><p class="pc-count" data-setup-step hidden></p></header><div class="pc-setup-body" data-screen="country"><label class="pc-label" for="pc-country-search">Search for your country</label><input id="pc-country-search" data-country-search type="search" placeholder="Type a country name" autocomplete="off"><div data-suggest></div><div class="pc-tabs"><button class="pc-tab is-on" type="button" data-tab="africa">African countries</button><button class="pc-tab" type="button" data-tab="world">Other countries</button></div><div class="pc-country-list" data-country-list></div><button class="pc-next" type="button" data-country-next>Start chat</button></div><div class="pc-setup-body" data-screen="language" hidden><button class="pc-back" type="button" data-back-country>Back to countries</button><p class="pc-lead" data-lang-lead></p><div class="pc-lang-list" data-lang-list></div></div><div class="pc-setup-body" data-screen="learn" hidden><button class="pc-back" type="button" data-back-lang>All languages</button><p class="pc-lead" data-learn-lead></p><div class="pc-tabs" data-groups></div><div class="pc-practice" data-practice></div><div class="pc-phrase-list" data-phrases></div><button class="pc-next" type="button" data-enter-chat>Continue to chat</button></div></section>';
+      document.body.appendChild(setup);
+      setup.querySelector("[data-setup-close]").addEventListener("click", closeSetup);
+      setup.addEventListener("click", function (event) {
+        if (event.target === setup) closeSetup();
+      });
+      setup.querySelector("[data-country-search]").addEventListener("input", renderCountries);
+      setup.querySelector('[data-screen="country"] .pc-tabs').addEventListener("click", function (event) {
+        var tab = event.target.closest("[data-tab]");
+        if (!tab) return;
+        countryTab = tab.getAttribute("data-tab");
+        renderCountries();
+      });
+      setup.querySelector("[data-country-list]").addEventListener("click", function (event) {
+        var btn = event.target.closest("[data-code]");
+        if (!btn) return;
+        pickedCode = btn.getAttribute("data-code");
+        renderCountries();
+      });
+      setup.querySelector("[data-country-next]").addEventListener("click", function () {
+        if (!pickedCode) return;
+        pickedLang = "en";
+        applyChoice();
+        setup.hidden = true;
+        openChat();
+      });
+      setup.querySelector("[data-back-country]").addEventListener("click", function () { showScreen("country"); });
+      setup.querySelector("[data-back-lang]").addEventListener("click", function () { showScreen("language"); });
+      setup.querySelector("[data-lang-list]").addEventListener("click", function (event) {
+        var btn = event.target.closest("[data-lang]");
+        if (!btn) return;
+        pickedLang = btn.getAttribute("data-lang");
+        learnGroup = "all";
+        practiceAt = 0;
+        showScreen("learn");
+      });
+      setup.querySelector("[data-groups]").addEventListener("click", function (event) {
+        var tab = event.target.closest("[data-group]");
+        if (!tab) return;
+        learnGroup = tab.getAttribute("data-group");
+        renderLesson();
+      });
+      setup.querySelector("[data-phrases]").addEventListener("click", function (event) {
+        var listen = event.target.closest("[data-listen]");
+        var card = event.target.closest(".pc-phrase");
+        if (!card) return;
+        var pack = places.pack(pickedLang);
+        if (listen) {
+          speak(card.getAttribute("data-local") || "", pack && pack.voice);
+          return;
+        }
+        card.classList.toggle("is-open");
+      });
+      setup.querySelector("[data-enter-chat]").addEventListener("click", function () {
+        if (!pickedCode || !pickedLang) return;
+        applyChoice();
+        setup.hidden = true;
+        openChat();
+      });
+    }
+
+    function showScreen(name) {
+      var screens = setup.querySelectorAll("[data-screen]");
+      for (var i = 0; i < screens.length; i++) screens[i].hidden = screens[i].getAttribute("data-screen") !== name;
+      var title = setup.querySelector("#pc-setup-title");
+      var step = setup.querySelector("[data-setup-step]");
+      if (name === "country") {
+        title.textContent = "Choose your country";
+        step.hidden = true;
+        renderCountries();
+        setup.querySelector("[data-country-search]").focus();
+      } else if (name === "language") {
+        title.textContent = "Choose a language";
+        step.textContent = "Step 2 of 2";
+        renderLanguages();
+      } else {
+        title.textContent = "Learn a few phrases";
+        step.textContent = "Then continue to chat";
+        renderLesson();
+      }
+    }
+
+    function renderCountries() {
+      var query = setup.querySelector("[data-country-search]").value.replace(/\s+/g, " ").trim().toLowerCase();
+      var tabs = setup.querySelectorAll('[data-screen="country"] [data-tab]');
+      for (var t = 0; t < tabs.length; t++) tabs[t].classList.toggle("is-on", tabs[t].getAttribute("data-tab") === countryTab);
+      var suggestEl = setup.querySelector("[data-suggest]");
+      suggestEl.innerHTML = "";
+      var suggested = places.suggestCode();
+      var suggestedCountry = suggested ? places.country(suggested) : null;
+      if (suggestedCountry) {
+        var suggestBtn = document.createElement("button");
+        suggestBtn.type = "button";
+        suggestBtn.className = "pc-suggest";
+        suggestBtn.textContent = "Suggested for you: " + suggestedCountry.name + ". You can change it.";
+        suggestBtn.addEventListener("click", function () {
+          pickedCode = suggestedCountry.code;
+          countryTab = suggestedCountry.africa ? "africa" : "world";
+          renderCountries();
+        });
+        suggestEl.appendChild(suggestBtn);
+      }
+      var list = setup.querySelector("[data-country-list]");
+      list.innerHTML = "";
+      var shown = 0;
+      places.countries.forEach(function (country) {
+        if (!query && countryTab === "africa" && !country.africa) return;
+        if (!query && countryTab === "world" && country.africa) return;
+        if (query && country.name.toLowerCase().indexOf(query) === -1) return;
+        shown += 1;
+        var btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "pc-country" + (country.code === pickedCode ? " is-on" : "");
+        btn.setAttribute("data-code", country.code);
+        var img = document.createElement("img");
+        img.alt = "";
+        img.width = 28;
+        img.height = 20;
+        img.src = flagUrl(country.code);
+        var label = document.createElement("span");
+        label.textContent = country.name;
+        btn.appendChild(img);
+        btn.appendChild(label);
+        list.appendChild(btn);
+      });
+      if (!shown) {
+        var empty = document.createElement("p");
+        empty.className = "pc-lead";
+        empty.textContent = "No country matches that search.";
+        list.appendChild(empty);
+      }
+      setup.querySelector("[data-country-next]").disabled = !pickedCode;
+    }
+
+    function renderLanguages() {
+      var country = places.country(pickedCode);
+      var lead = setup.querySelector("[data-lang-lead]");
+      lead.textContent = (country ? country.name : "Your country") + ". Choose a language you want to learn or use with people from other countries.";
+      var list = setup.querySelector("[data-lang-list]");
+      list.innerHTML = "";
+      places.languagesFor(pickedCode).forEach(function (lang) {
+        var hello = "";
+        for (var i = 0; i < lang.rows.length; i++) {
+          hello = lang.rows[i].local;
+          if (lang.rows[i].group === "greet") break;
+        }
+        var btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "pc-lang" + (lang.id === pickedLang ? " is-on" : "");
+        btn.setAttribute("data-lang", lang.id);
+        var name = document.createElement("strong");
+        name.textContent = lang.name;
+        var sample = document.createElement("span");
+        sample.textContent = hello;
+        btn.appendChild(name);
+        btn.appendChild(sample);
+        list.appendChild(btn);
+      });
+    }
+
+    function lessonRows() {
+      var pack = places.pack(pickedLang);
+      if (!pack) return [];
+      return pack.rows.filter(function (row) { return learnGroup === "all" || row.group === learnGroup; });
+    }
+
+    function renderPractice() {
+      var box = setup.querySelector("[data-practice]");
+      var rows = lessonRows();
+      box.innerHTML = "";
+      if (!rows.length) {
+        box.hidden = true;
+        return;
+      }
+      box.hidden = false;
+      var row = rows[practiceAt % rows.length];
+      var prompt = document.createElement("p");
+      prompt.className = "pc-lead";
+      prompt.textContent = "How do you say “" + row.en + "”?";
+      var answer = document.createElement("p");
+      answer.className = "pc-phrase-local";
+      answer.hidden = true;
+      answer.textContent = row.local;
+      var tip = document.createElement("p");
+      tip.className = "pc-phrase-tip";
+      tip.hidden = true;
+      tip.textContent = row.tip;
+      var actions = document.createElement("div");
+      actions.className = "pc-inline";
+      var reveal = document.createElement("button");
+      reveal.type = "button";
+      reveal.className = "pc-back";
+      reveal.textContent = "Show answer";
+      reveal.addEventListener("click", function () {
+        answer.hidden = false;
+        tip.hidden = false;
+      });
+      var listen = document.createElement("button");
+      listen.type = "button";
+      listen.className = "pc-back";
+      listen.textContent = "Listen";
+      listen.addEventListener("click", function () {
+        var pack = places.pack(pickedLang);
+        speak(row.local, pack && pack.voice);
+      });
+      var next = document.createElement("button");
+      next.type = "button";
+      next.className = "pc-back";
+      next.textContent = "Next";
+      next.addEventListener("click", function () {
+        practiceAt += 1;
+        renderPractice();
+      });
+      actions.appendChild(reveal);
+      actions.appendChild(listen);
+      actions.appendChild(next);
+      box.appendChild(prompt);
+      box.appendChild(answer);
+      box.appendChild(tip);
+      box.appendChild(actions);
+    }
+
+    function renderLesson() {
+      var pack = places.pack(pickedLang);
+      var lead = setup.querySelector("[data-learn-lead]");
+      lead.textContent = pack ? pack.name + " for beginners. Tap a card to reveal the phrase." : "Choose a language to continue.";
+      var groups = setup.querySelector("[data-groups]");
+      groups.innerHTML = "";
+      Object.keys(groupNames).forEach(function (id) {
+        var tab = document.createElement("button");
+        tab.type = "button";
+        tab.className = "pc-tab" + (learnGroup === id ? " is-on" : "");
+        tab.setAttribute("data-group", id);
+        tab.textContent = groupNames[id];
+        groups.appendChild(tab);
+      });
+      var list = setup.querySelector("[data-phrases]");
+      list.innerHTML = "";
+      lessonRows().forEach(function (row) {
+        var card = document.createElement("button");
+        card.type = "button";
+        card.className = "pc-phrase";
+        card.setAttribute("data-local", row.local);
+        var en = document.createElement("span");
+        en.className = "pc-phrase-en";
+        en.textContent = row.en;
+        var local = document.createElement("span");
+        local.className = "pc-phrase-local";
+        local.textContent = row.local;
+        var tip = document.createElement("span");
+        tip.className = "pc-phrase-tip";
+        tip.textContent = row.tip;
+        var listen = document.createElement("span");
+        listen.className = "pc-listen";
+        listen.setAttribute("data-listen", "");
+        listen.textContent = "Listen";
+        card.appendChild(en);
+        card.appendChild(local);
+        card.appendChild(tip);
+        card.appendChild(listen);
+        list.appendChild(card);
+      });
+      renderPractice();
+    }
+
+    function applyChoice() {
+      session = loadOrCreate();
+      var lessonThread = session.topic && session.topic !== "english";
+      session.countryCode = pickedCode;
+      session.languageId = "en";
+      session.topic = "english";
+      if (lessonThread) session.messages = [];
+      if (!session.messages.length) {
+        var pool = partners.filter(function (person) { return person.country !== pickedCode; });
+        if (!pool.length) pool = partners;
+        session.partnerId = pool[Math.floor(Math.random() * pool.length)].id;
+      }
+      save(session);
+    }
+
+    function closeSetup() {
+      if (!setup) return;
+      setup.hidden = true;
+      if (overlay.hidden) {
+        document.body.classList.remove("pc-open");
+        if (lastFocus && lastFocus.focus) lastFocus.focus();
+      }
+    }
+
+    function openSetup() {
+      if (!places) {
+        openChat();
+        return;
+      }
+      mountSetup();
+      var saved = read(STORE, null);
+      if (saved && saved.countryCode && places.country(saved.countryCode)) pickedCode = saved.countryCode;
+      else if (!pickedCode) pickedCode = places.suggestCode() || "";
+      if (saved && saved.languageId && places.pack(saved.languageId)) pickedLang = saved.languageId;
+      var country = places.country(pickedCode);
+      countryTab = country && !country.africa ? "world" : "africa";
+      setup.hidden = false;
+      document.body.classList.add("pc-open");
+      showScreen("country");
+    }
+
     function openChat() {
       session = loadOrCreate();
       overlay.hidden = false;
@@ -1455,6 +1864,12 @@
       render();
       greet();
       input.focus();
+      postQuota({ action: "sync", sent: session.sent }).then(function (result) {
+        if (!result || !session) return;
+        session.sent = Math.max(0, Math.min(FREE, Number(result.sent) || 0));
+        save(session);
+        render();
+      }).catch(function () {});
     }
 
     function closeChat() {
@@ -1467,7 +1882,7 @@
     function beginPreview(event) {
       if (event) event.preventDefault();
       lastFocus = trigger;
-      openChat();
+      openSetup();
     }
     trigger.addEventListener("click", beginPreview);
 
@@ -1482,22 +1897,41 @@
     form.addEventListener("submit", function (event) {
       event.preventDefault();
       var text = input.value.replace(/\s+/g, " ").trim();
-      if (!text) return;
+      if (!text || sending) return;
       if (session.sent >= FREE) {
         showGate();
         return;
       }
-      session.sent += 1;
-      session.messages.push({ from: "you", text: text.slice(0, 400) });
-      save(session);
-      input.value = "";
-      render();
-      queueReply(text);
+      sending = true;
+      postQuota({ action: "send", sent: session.sent }).then(function (result) {
+        sending = false;
+        if (!result || result.allowed === false) {
+          session.sent = FREE;
+          save(session);
+          render();
+          showGate();
+          return;
+        }
+        session.sent = Math.min(FREE, Number(result.sent) || session.sent + 1);
+        acceptVisitorMessage(text);
+      }).catch(function () {
+        sending = false;
+        if (session.sent >= FREE) {
+          showGate();
+          return;
+        }
+        session.sent += 1;
+        acceptVisitorMessage(text);
+      });
     });
     document.addEventListener("keydown", function (event) {
       if (event.key !== "Escape") return;
       if (!gate.hidden) {
         hideGate();
+        return;
+      }
+      if (setup && !setup.hidden) {
+        closeSetup();
         return;
       }
       if (!overlay.hidden) closeChat();

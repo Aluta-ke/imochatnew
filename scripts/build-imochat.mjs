@@ -106,6 +106,7 @@ function shell({ title, description, pathname, body, noindex = false }) {
   </div>
   <div class="wrap fine" style="margin-top:18px">© 2026 ${BRAND} · <a href="${SITE}/">imochat.site</a></div>
 </footer>
+<script src="/assets/global-places.js" defer></script>
 <script src="/assets/live-activity-core.js" defer></script>
 <script src="/assets/imochat.js" defer></script>
 <script src="/pwa-install.js" defer></script>
@@ -265,7 +266,7 @@ pages.push({
           <div class="lgc-feed" data-live-feed></div>
           <p class="lgc-reward"><span>Potential welcome bonus</span><strong>KSH 300</strong><a href="/bonus/">Eligibility</a></p>
           <p class="lgc-fine">Kenya promotion. Other regions: USD 2. An estimate, not a guaranteed payment.</p>
-          <a class="lgc-join" href="${REG}" target="_blank" rel="noopener noreferrer">Start Chat →</a>
+          <a class="lgc-join" data-preview-chat href="${REG}" target="_blank" rel="noopener noreferrer">Start Chat →</a>
         </div>
       </aside>
       <div class="lgc-ticker" data-live-ticker aria-label="Illustrative activity examples">
