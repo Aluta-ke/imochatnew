@@ -612,18 +612,18 @@
     var typingIndex = 0;
     var places = window.ImoChatPlaces || null;
     var people = places && places.previewPeople && places.previewPeople.length ? places.previewPeople : [
-      { name: "Amina", country: "KE", countryName: "Kenya" },
-      { name: "Grace", country: "UG", countryName: "Uganda", photo: "grace" },
-      { name: "Neema", country: "TZ", countryName: "Tanzania" },
-      { name: "Chioma", country: "NG", countryName: "Nigeria" },
-      { name: "Ama", country: "GH", countryName: "Ghana" }
+      { name: "Maya", country: "US", countryName: "United States", photo: "chat-maya" },
+      { name: "Oliver", country: "GB", countryName: "United Kingdom", photo: "chat-oliver" },
+      { name: "Wanjiku", country: "KE", countryName: "Kenya", photo: "chat-wanjiku" },
+      { name: "Lena", country: "DE", countryName: "Germany", photo: "chat-lena" },
+      { name: "Nakato", country: "UG", countryName: "Uganda", photo: "chat-nakato" }
     ];
     var messages = places && places.previewLines && places.previewLines.length ? places.previewLines : [
-      { name: "Amina", country: "KE", text: "Habari from Kenya. Asante means thank you." },
-      { name: "Grace", country: "UG", text: "Oli otya? That is hello in Luganda." },
-      { name: "Neema", country: "TZ", text: "Karibu. I can share a Swahili greeting." },
-      { name: "Chioma", country: "NG", text: "Kedu? That is how are you in Igbo." },
-      { name: "Ama", country: "GH", text: "Maakye from Ghana. Medaase means thank you in Twi." }
+      { name: "Maya", country: "US", text: "Hi from the USA. Can someone teach me basic Swahili?" },
+      { name: "Oliver", country: "GB", text: "Hello from the UK. I am learning greetings." },
+      { name: "Wanjiku", country: "KE", text: "Habari from Kenya. Asante means thank you." },
+      { name: "Lena", country: "DE", text: "Hallo from Germany. Please teach me a simple greeting." },
+      { name: "Nakato", country: "UG", text: "Oli otya? That is hello in Luganda." }
     ];
     var tickerIcons = {
       join: '<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="6" cy="5.2" r="2.1" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M2.6 13c.4-2.1 1.8-3.2 3.4-3.2s3 .1 3.4 3.2" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><path d="M11 6.2v3.6M9.2 8h3.6" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>',
@@ -633,11 +633,11 @@
       bonus: '<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2.4" y="7" width="11.2" height="6.4" rx="1" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M8 7v6.4M2.4 9.2h11.2" stroke="currentColor" stroke-width="1.3"/><path d="M8 7C6.8 4.8 4.6 5 4.6 6.4S7 7 8 7s2.4-1.4 3.4-.6S9.2 4.8 8 7z" fill="none" stroke="currentColor" stroke-width="1.2"/></svg>'
     };
     var activities = places && places.ticker && places.ticker.length ? places.ticker : [
-      { country: "UG", kind: "join", text: "Grace from Uganda joins a language chat." },
-      { country: "KE", kind: "chat", text: "Amina from Kenya shares a Swahili greeting." },
-      { country: "NG", kind: "chat", text: "Chioma from Nigeria shares an Igbo hello." },
-      { country: "GH", kind: "activity", text: "Ama from Ghana practises a Twi greeting." },
-      { country: "ZA", kind: "join", text: "Thabo from South Africa says Sawubona." },
+      { country: "US", kind: "chat", text: "Maya from the USA asks for a Swahili lesson." },
+      { country: "GB", kind: "join", text: "Oliver from the UK joins ImoChat." },
+      { country: "KE", kind: "register", text: "Wanjiku from Kenya opens a Swahili lesson." },
+      { country: "DE", kind: "chat", text: "Lena from Germany asks for a greeting." },
+      { country: "UG", kind: "join", text: "Nakato from Uganda joins a language chat." },
       { country: "KE", kind: "bonus", text: "Kenya accounts may qualify for KSH 300." }
     ];
     var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -724,6 +724,9 @@
       name.className = "lgc-member-name";
       idRow.appendChild(name);
       item.appendChild(idRow);
+      var country = document.createElement("span");
+      country.className = "lgc-member-country";
+      item.appendChild(country);
       var online = document.createElement("span");
       online.className = "lgc-online";
       online.textContent = "Online";
@@ -810,7 +813,10 @@
         setPortrait(slot.querySelector(".lgc-avatar"), person);
         nameEl.textContent = person.name;
         setFlag(slot.querySelector(".lgc-flag"), person.country);
+        var countryEl = slot.querySelector(".lgc-member-country");
+        if (countryEl) countryEl.textContent = person.countryName || person.country;
         setStatus(slot, person);
+        if (slot.querySelector(".lgc-online") && person.recent) slot.querySelector(".lgc-online").textContent = "Active";
         slot.title = person.name + (person.countryName ? ", " + person.countryName : "");
         if (animate) soften(slot);
       }
