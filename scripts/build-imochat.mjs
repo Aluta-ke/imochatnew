@@ -112,10 +112,10 @@ function shell({ title, description, pathname, body, noindex = false }) {
   </div>
   <div class="wrap fine" style="margin-top:18px">© 2026 ${BRAND} · <a href="${SITE}/">imochat.site</a></div>
 </footer>
-<script src="/assets/global-places.js" defer></script>
-<script src="/assets/live-activity-core.js" defer></script>
-<script src="/assets/imochat.js" defer></script>
-<script src="/pwa-install.js" defer></script>
+<script src="/assets/global-places.js" defer data-cfasync="false"></script>
+<script src="/assets/live-activity-core.js" defer data-cfasync="false"></script>
+<script src="/assets/imochat.js" defer data-cfasync="false"></script>
+<script src="/pwa-install.js" defer data-cfasync="false"></script>
 </body>
 </html>`;
 }
@@ -134,7 +134,7 @@ const activities = [
 ];
 
 function startLink(label = "Start") {
-  return `<a class="btn btn-gold start-btn" href="${REG}" target="_blank" rel="noopener noreferrer">${esc(label)}</a>`;
+  return `<a class="btn btn-gold start-btn" href="${REG}">${esc(label)}</a>`;
 }
 
 function activityCards(featured) {
@@ -250,7 +250,7 @@ pages.push({
       <h1><span class="hero-welcome">Welcome to ImoChat</span>Chat with people <em>in other countries.</em></h1>
       <p class="lede">${ABOUT}</p>
       <div class="hero-actions">
-        <a class="btn btn-gold btn-pop" href="${REG}" target="_blank" rel="noopener noreferrer">Start chatting</a>
+        <a class="btn btn-gold btn-pop" href="${REG}">Start chatting</a>
         <a class="btn btn-live" href="/chat/">How chat works</a>
         <a class="btn btn-wa" href="${CONTACT}" target="_blank" rel="noopener noreferrer">Contact Us</a>
       </div>
@@ -272,7 +272,7 @@ pages.push({
           <div class="lgc-feed" data-live-feed></div>
           <p class="lgc-reward"><span>Potential welcome bonus</span><strong>KSH 300</strong><a href="/bonus/">Eligibility</a></p>
           <p class="lgc-fine">Kenya promotion. Other regions: USD 2. An estimate, not a guaranteed payment.</p>
-          <a class="lgc-join" data-preview-chat href="${REG}" target="_blank" rel="noopener noreferrer">Start Chat →</a>
+          <a class="lgc-join" data-preview-chat href="${REG}">Start Chat →</a>
         </div>
       </aside>
       <div class="lgc-ticker" data-live-ticker aria-label="Illustrative activity examples">
@@ -286,7 +286,7 @@ pages.push({
   <section class="wrap section">
     <h2>Start with three steps</h2>
     <div class="grid-3 steps" style="margin-top:16px">
-      <article class="card step"><h3>Register</h3><p class="muted">Create your ImoChat account and activate it to open chat and your welcome bonus.</p><p style="margin-top:14px"><a class="btn btn-gold btn-pop" href="${REG}" target="_blank" rel="noopener noreferrer">Sign up</a></p></article>
+      <article class="card step"><h3>Register</h3><p class="muted">Create your ImoChat account and activate it to open chat and your welcome bonus.</p><p style="margin-top:14px"><a class="btn btn-gold btn-pop" href="${REG}">Sign up</a></p></article>
       <article class="card step"><h3>Open chat</h3><p class="muted">Start a conversation from your account. Say hello, pick a topic, and practice a language together.</p></article>
       <article class="card step"><h3>Withdraw</h3><p class="muted">Withdraw and receive instantly to your mobile money wallet used to register.</p></article>
     </div>
@@ -310,7 +310,7 @@ pages.push({
     ${activeCountries()}
   </section>
   <section class="wrap section grid-2 earn-row">
-    <a class="btn btn-gold earn-btn" href="${REG}" target="_blank" rel="noopener noreferrer">Create your account</a>
+    <a class="btn btn-gold earn-btn" href="${REG}">Create your account</a>
     <article class="panel">
       <h2>Community</h2>
       <p class="muted">Contact Us opens a WhatsApp chat. Email is separate.</p>
@@ -348,7 +348,7 @@ pages.push({
     <article class="panel">
       <h2>Start chatting</h2>
       <p class="muted">Create an account with the official ImoChat registration link. Conversation access, when it is available to you, opens from that account.</p>
-      <p style="margin-top:14px"><a class="btn btn-gold" href="${REG}" target="_blank" rel="noopener noreferrer">Start chatting</a></p>
+      <p style="margin-top:14px"><a class="btn btn-gold" href="${REG}">Start chatting</a></p>
     </article>
     <article class="panel">
       <h2>What you can talk about</h2>
@@ -540,7 +540,7 @@ pages.push({
     <p>Ndiyo means yes. Hapana means no. Tafadhali means please. Samahani means sorry or excuse me. Kwaheri means goodbye.</p>
     <h2>Lesson shape</h2>
     <p>Say four phrases aloud, write one sentence about your day, and check any word you are unsure of before you teach it to someone else.</p>
-    <p><a class="btn" href="${REG}" target="_blank" rel="noopener noreferrer">Practice these phrases in chat</a></p>
+    <p><a class="btn" href="${REG}">Practice these phrases in chat</a></p>
   </section>`
 });
 
@@ -556,7 +556,7 @@ pages.push({
     <p>Nze… means “I am…” followed by your name. Keep the rest of the sentence short until you have checked it with a confident speaker.</p>
     <h2>Closing</h2>
     <p>Kale can mean “okay.” Weeraba is used when saying goodbye. A respectful close matters as much as the greeting.</p>
-    <p><a class="btn" href="${REG}" target="_blank" rel="noopener noreferrer">Practice these phrases in chat</a></p>
+    <p><a class="btn" href="${REG}">Practice these phrases in chat</a></p>
   </section>`
 });
 
@@ -570,7 +570,7 @@ pages.push({
     <article class="panel"><h3>Amharic</h3><p class="muted">Selam is a greeting. Ameseginalehu means thank you. Ask a speaker to correct the pronunciation before you teach it.</p></article>
     <article class="panel"><h3>Zulu</h3><p class="muted">Sawubona is hello to one person. Unjani? asks how you are. Ngiyabonga means thank you.</p></article>
   </section>
-  <section class="wrap"><p><a class="btn" href="${REG}" target="_blank" rel="noopener noreferrer">Practice in chat</a></p></section>`
+  <section class="wrap"><p><a class="btn" href="${REG}">Practice in chat</a></p></section>`
 });
 
 pages.push({
@@ -765,7 +765,7 @@ pages.push({
         <li>The promotion is added to your active account wallet.</li>
         <li>Active users are credited immediately after activation.</li>
       </ul>
-      <p style="margin-top:12px"><a class="btn btn-gold" href="${REG}" target="_blank" rel="noopener noreferrer">Register</a></p>
+      <p style="margin-top:12px"><a class="btn btn-gold" href="${REG}">Register</a></p>
     </article>
   </section>
   <section class="wrap section prose">
@@ -796,7 +796,7 @@ pages.push({
     </aside>
     <div class="grid-2">
       <article class="panel"><h3>Welcome bonus</h3><p data-bonus-place></p><p class="stat" data-bonus-amount></p><p data-bonus-status class="muted"></p><p><a href="/bonus/">Terms</a></p></article>
-      <article class="panel"><h3>Account</h3><p class="muted">There is no login session on this website. Create an account on the registration platform.</p><p style="margin-top:8px"><a class="btn" href="${REG}" target="_blank" rel="noopener noreferrer">Register</a></p></article>
+      <article class="panel"><h3>Account</h3><p class="muted">There is no login session on this website. Create an account on the registration platform.</p><p style="margin-top:8px"><a class="btn" href="${REG}">Register</a></p></article>
       <article class="panel"><h3>Wallet</h3><p class="muted">Balances and withdrawals stay on your registered account. This page does not show a balance or a transaction.</p></article>
       <article class="panel"><h3>Referral</h3><p class="muted">Share the official link. Tracking, if any, happens on the registration platform.</p><p style="margin-top:8px"><a href="/referrals/">Open referral page</a></p></article>
       <article class="panel"><h3>Learning progress</h3><p data-learning-summary class="muted"></p></article>
@@ -818,7 +818,7 @@ pages.push({
   body: `${pageHero("Account", "Registration and sign-in", "ImoChat does not keep a local password database. New members use the official registration link. If you already have an account, use the sign-in option on that same registration site.")}
   <section class="wrap section panel">
     <p class="lede">The official destination is the ImoChat referral registration URL. Please do not replace it with another link.</p>
-    <p style="margin-top:14px"><a class="btn btn-gold" href="${REG}" target="_blank" rel="noopener noreferrer">Continue to registration</a></p>
+    <p style="margin-top:14px"><a class="btn btn-gold" href="${REG}">Continue to registration</a></p>
   </section>`
 });
 
@@ -829,7 +829,7 @@ pages.push({
   body: `${pageHero("Referrals", "Official registration link", "Share this URL when the platform asks for the ImoChat referral destination. Referral counts are not stored on this website.")}
   <section class="wrap section panel">
     <label>Registration URL<input id="ref-url" readonly value="${REG}"></label>
-    <p style="margin-top:12px"><button class="btn" type="button" data-copy="#ref-url">Copy link</button> <a class="btn btn-gold" href="${REG}" target="_blank" rel="noopener noreferrer">Open registration</a></p>
+    <p style="margin-top:12px"><button class="btn" type="button" data-copy="#ref-url">Copy link</button> <a class="btn btn-gold" href="${REG}">Open registration</a></p>
     <p class="fine" style="margin-top:12px">If the registration platform tracks referrals, it does so after this link is used. ImoChat does not invent referral totals.</p>
   </section>`
 });

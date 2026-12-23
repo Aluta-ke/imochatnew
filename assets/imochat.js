@@ -1072,7 +1072,7 @@
     gateCard.setAttribute("role", "dialog");
     gateCard.setAttribute("aria-modal", "true");
     gateCard.setAttribute("aria-labelledby", "pc-gate-title");
-    gateCard.innerHTML = '<h2 id="pc-gate-title">Enjoying your conversation? 😊</h2><p class="pc-gate-lead">You\'ve used your 3 free messages!</p><p>Create your free account to continue chatting with people worldwide, connect with new friends and access earning opportunities.</p><ul class="list"><li>Continue unlimited chatting according to your account access.</li><li>Connect with people around the world.</li><li>Teach foreigners Swahili or Luganda.</li><li>Access available earning opportunities.</li><li>Create an account to access eligible payment and withdrawal features.</li></ul><div class="pc-gate-actions"><a class="btn btn-gold" href="' + REG + '" target="_blank" rel="noopener noreferrer">Create an Account</a><button class="btn btn-ghost" type="button" data-pc-later>Maybe Later</button></div>';
+    gateCard.innerHTML = '<h2 id="pc-gate-title">Enjoying your conversation? 😊</h2><p class="pc-gate-lead">You\'ve used your 3 free messages!</p><p>Create your free account to continue chatting with people worldwide, connect with new friends and access earning opportunities.</p><ul class="list"><li>Continue unlimited chatting according to your account access.</li><li>Connect with people around the world.</li><li>Teach foreigners Swahili or Luganda.</li><li>Access available earning opportunities.</li><li>Create an account to access eligible payment and withdrawal features.</li></ul><div class="pc-gate-actions"><a class="btn btn-gold" href="' + REG + '">Create an Account</a><button class="btn btn-ghost" type="button" data-pc-later>Maybe Later</button></div>';
     gate.appendChild(gateCard);
     document.body.appendChild(overlay);
     document.body.appendChild(gate);
@@ -1493,6 +1493,7 @@
         save(session);
         render();
         drain();
+        if (!waitTimer && !replyQueue.length && session.sent >= FREE) showGate();
       }, job.text ? (reduce ? 0 : 800) : delayFor(job.raw));
     }
 
@@ -1870,11 +1871,13 @@
       render();
       greet();
       input.focus();
+      if (session.sent >= FREE) showGate();
       postQuota({ action: "sync", sent: session.sent }).then(function (result) {
         if (!result || !session) return;
         session.sent = Math.max(0, Math.min(FREE, Number(result.sent) || 0));
         save(session);
         render();
+        if (session.sent >= FREE) showGate();
       }).catch(function () {});
     }
 
@@ -1888,7 +1891,11 @@
     function beginPreview(event) {
       if (event) event.preventDefault();
       lastFocus = trigger;
-      openSetup();
+      try {
+        openSetup();
+      } catch (err) {
+        window.location.href = REG;
+      }
     }
     trigger.addEventListener("click", beginPreview);
 
