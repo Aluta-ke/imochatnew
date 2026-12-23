@@ -1,13 +1,16 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="ImoChat">
   <defs>
-    <linearGradient id="imo-gold" x1="16" y1="14" x2="48" y2="50" gradientUnits="userSpaceOnUse">
+    <linearGradient id="imo-gold" x1="10" y1="26" x2="44" y2="54" gradientUnits="userSpaceOnUse">
       <stop offset="0" stop-color="#f6d7a2"/>
-      <stop offset="1" stop-color="#c4892a"/>
+      <stop offset="0.48" stop-color="#e3b15a"/>
+      <stop offset="1" stop-color="#b67a22"/>
     </linearGradient>
   </defs>
-  <rect width="64" height="64" rx="15" fill="#161d2c"/>
-  <g fill="url(#imo-gold)">
-    <path d="M14.5 18.5c4.6 0 8 3.2 8 7.6 0 3.2-1.8 5.4-4.6 5.4 1.5.6 3.2 1.8 3.2 4.2 0 5.6-4.2 10.2-10.6 13.2-1 .5-2.1-.6-1.6-1.6 2.4-4 3.4-6.6 3.4-8.8 0-1.5-1-2.6-2.6-3-3-.6-5.3-3.2-5.3-6.6 0-5.6 4-10.4 9.5-10.4z"/>
-    <path d="M36.5 18.5c4.6 0 8 3.2 8 7.6 0 3.2-1.8 5.4-4.6 5.4 1.5.6 3.2 1.8 3.2 4.2 0 5.6-4.2 10.2-10.6 13.2-1 .5-2.1-.6-1.6-1.6 2.4-4 3.4-6.6 3.4-8.8 0-1.5-1-2.6-2.6-3-3-.6-5.3-3.2-5.3-6.6 0-5.6 4-10.4 9.5-10.4z"/>
-  </g>
+  <rect x="0.5" y="0.5" width="63" height="63" rx="14.5" fill="#161d2c" stroke="rgba(255,250,244,0.16)" stroke-width="1"/>
+  <rect x="24" y="10" width="30" height="24" rx="7" fill="#f6f1e7"/>
+  <rect x="29" y="16" width="16" height="2.4" rx="1.2" fill="#161d2c" opacity="0.28"/>
+  <rect x="29" y="21.4" width="11" height="2.4" rx="1.2" fill="#161d2c" opacity="0.28"/>
+  <rect x="10" y="26" width="34" height="28" rx="8" fill="url(#imo-gold)"/>
+  <rect x="17" y="34.5" width="20" height="3" rx="1.5" fill="#161d2c"/>
+  <rect x="17" y="41.5" width="13" height="3" rx="1.5" fill="#161d2c" opacity="0.72"/>
 </svg>
