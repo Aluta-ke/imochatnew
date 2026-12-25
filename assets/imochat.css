@@ -1198,6 +1198,7 @@ body.pc-open { overflow: hidden; }
   font-weight: 650;
 }
 .pc-meta .lgc-online { color: #3dbe7a; }
+.pc-meta .lgc-online.is-busy { color: #e3b15a; }
 .pc-count {
   grid-column: 2;
   grid-row: 2;
@@ -1255,6 +1256,10 @@ body.pc-open { overflow: hidden; }
   color: #fff;
 }
 .pc-bubble.lgc-typing { color: var(--muted); }
+.pc-bubble.lgc-sending {
+  color: var(--muted);
+  font-style: italic;
+}
 .pc-form {
   display: flex;
   gap: 8px;

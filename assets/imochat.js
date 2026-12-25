@@ -1048,7 +1048,7 @@
     ];
 
     var session = null;
-    var typing = false;
+    var partnerPhase = "";
     var replyQueue = [];
     var waitTimer = 0;
     var lastFocus = null;
@@ -1099,6 +1099,10 @@
       var s = String(salt || "");
       for (var i = 0; i < s.length; i++) n = (n + s.charCodeAt(i) * (i + 3)) % 997;
       return list[n % list.length];
+    }
+
+    function choose(list) {
+      return list[Math.floor(Math.random() * list.length)];
     }
 
     function save(data) {
@@ -1154,7 +1158,15 @@
       metaEl.appendChild(place);
       var online = document.createElement("span");
       online.className = "lgc-online";
-      online.textContent = "Online";
+      if (partnerPhase === "typing") {
+        online.textContent = "typing...";
+        online.classList.add("is-busy");
+      } else if (partnerPhase === "sending") {
+        online.textContent = "sending...";
+        online.classList.add("is-busy");
+      } else {
+        online.textContent = "Online";
+      }
       metaEl.appendChild(online);
       avatarSlot.innerHTML = "";
       var box = document.createElement("div");
@@ -1202,12 +1214,21 @@
         row.appendChild(bubble);
         logEl.appendChild(row);
       });
-      if (typing) {
+      if (partnerPhase) {
         var wait = document.createElement("div");
         wait.className = "pc-row is-them";
+        var waitName = document.createElement("span");
+        waitName.className = "pc-name";
+        waitName.textContent = partner.name;
+        wait.appendChild(waitName);
         var bubble = document.createElement("p");
-        bubble.className = "pc-bubble them lgc-typing";
-        bubble.innerHTML = "<i></i><i></i><i></i><span>typing...</span>";
+        if (partnerPhase === "sending") {
+          bubble.className = "pc-bubble them lgc-sending";
+          bubble.textContent = "sending...";
+        } else {
+          bubble.className = "pc-bubble them lgc-typing";
+          bubble.innerHTML = "<i></i><i></i><i></i><span>typing...</span>";
+        }
         wait.appendChild(bubble);
         logEl.appendChild(wait);
       }
@@ -1271,17 +1292,44 @@
     function opening(data, partner) {
       var lang = languageName(data);
       if (data.topic === "english" || data.languageId === "en") {
-        return pick([
-          "Hello! How are you today?",
-          "Hi, I am " + partner.name + " from " + placeName(partner) + ". How is your day going?",
-          "Hello from " + placeName(partner) + ". What shall we talk about?"
-        ], partner.id + "en");
+        return choose([
+          "Hi! How are you?",
+          "Hello! Nice to meet you.",
+          "Hey, I'm " + partner.name + ". What would you like to talk about?",
+          "Hi there. How's your day going?",
+          "Hello. We can talk about whatever you like."
+        ]);
       }
-      return pick([
-        "Hello! Can you teach me " + lang + "?",
-        "Hi, I am " + partner.name + " from " + placeName(partner) + ". I would love to learn some " + lang + ".",
-        "Can you help me practise a simple " + lang + " greeting?"
-      ], partner.id + lang);
+      return choose([
+        "Hi! Could you teach me a little " + lang + "?",
+        "Hello, I'm " + partner.name + ". I'd love to learn some " + lang + ".",
+        "Hey, can you help me practise a simple " + lang + " greeting?"
+      ]);
+    }
+
+    function lastFrom(who) {
+      if (!session || !session.messages) return "";
+      for (var i = session.messages.length - 1; i >= 0; i--) {
+        if (session.messages[i].from === who) return String(session.messages[i].text || "");
+      }
+      return "";
+    }
+
+    function partnerAsked(pattern) {
+      if (!session || !session.messages) return false;
+      for (var i = 0; i < session.messages.length; i++) {
+        if (session.messages[i].from === "partner" && pattern.test(String(session.messages[i].text || "").toLowerCase())) return true;
+      }
+      return false;
+    }
+
+    function follow(options) {
+      var last = lastFrom("partner").toLowerCase().replace(/[?.!]/g, "").trim();
+      var fresh = options.filter(function (line) {
+        var bit = line.toLowerCase().replace(/[?.!]/g, "").trim();
+        return bit !== last;
+      });
+      return choose(fresh.length ? fresh : options);
     }
 
     function taughtPhrase(table, raw) {
@@ -1307,163 +1355,190 @@
       ], salt + word);
     }
 
-    function learnerReply(data, partner, norm, raw) {
+    function learnerTurns(data, partner, norm, raw) {
       var table = phraseTable(data) || swahili;
       var lang = languageName(data);
       var say = extractSay(raw.toLowerCase());
       if (say) {
         var asked = findPhrase(table, say);
-        if (asked) return "I am learning that too. Is it \"" + spoken(asked.phrase) + "\"?";
-        return "I do not know that one yet. Could you teach me how to say " + say + "?";
+        if (asked) return ["Oh, I think I have heard that.", "Is it \"" + spoken(asked.phrase) + "\"?"];
+        return ["I don't know that one yet.", "Could you teach me how to say " + say + "?"];
       }
       var taught = taughtPhrase(table, raw);
       if (taught) {
         var line = spoken(taught.phrase);
-        return pick([
-          "Thank you! So I say \"" + line + "\"",
-          "Let me try. \"" + line + "\" Did I get it right?",
-          "I'll remember that. \"" + line + "\""
-        ], raw + partner.id);
+        return [choose(["Thank you!", "Got it.", "Okay, let me try."]), "So I say \"" + line + "\" Did I get it right?"];
+      }
+      if (/\b(bye|goodbye|see you)\b/.test(norm)) {
+        return [choose(["Bye for now. Thanks for teaching me.", "Take care. I enjoyed practising with you."])];
       }
       if (/\bhow are you\b|\bhow's your day\b|\bhow is your day\b/.test(norm)) {
-        return pick([
-          "I'm doing great, thank you! " + learnerAsk(lang, norm),
-          "I'm well, thank you. " + learnerAsk(lang, partner.id)
-        ], norm + partner.id);
+        return ["I'm good, thanks.", learnerAsk(lang, partner.id + lastFrom("you"))];
       }
       if (/what country|where are you|which country|chatting from|where do you live|where you from|you chatting/.test(norm)) {
-        return "I'm from " + placeName(partner) + ". " + learnerAsk(lang, partner.country);
+        return ["I'm in " + placeName(partner) + ".", learnerAsk(lang, partner.country)];
       }
       if (/your name|who are you/.test(norm)) {
-        return "I'm " + partner.name + ", from " + placeName(partner) + ". " + learnerAsk(lang, partner.id);
+        return ["I'm " + partner.name + ".", learnerAsk(lang, partner.id)];
       }
       if (/^(hi|hello|hey|habari|good morning|good afternoon|good evening)\b/.test(norm) || /\b(of course|sure|yes|i can|happy to|teach you)\b/.test(norm)) {
-        return pick([
-          "Thank you! " + learnerAsk(lang, norm + partner.id),
-          "That is kind of you. " + learnerAsk(lang, partner.id + "b"),
-          "Wonderful. " + learnerAsk(lang, raw)
-        ], norm + partner.id);
+        return [choose(["Thanks!", "That's kind of you."]), learnerAsk(lang, partner.id + raw)];
       }
-      if (/\bthank/.test(norm)) {
-        return "You are welcome. " + learnerAsk(lang, norm);
+      if (/\bthank/.test(norm) && norm.split(" ").length < 8) {
+        return ["You're welcome.", learnerAsk(lang, partner.id + "thanks")];
       }
-      if (/\bbye\b|\bgoodbye\b/.test(norm)) {
-        return pick([
-          "Goodbye for now. It was nice learning with you.",
-          "Take care. Thank you for helping me practise.",
-          "Bye for now. I hope we can keep learning together."
-        ], norm);
-      }
-      return pick([
-        "Thanks for that. " + learnerAsk(lang, raw),
-        "I am still learning " + lang + ". " + learnerAsk(lang, partner.id + raw),
-        "That helps me. " + learnerAsk(lang, norm + lang)
-      ], raw + partner.id);
+      return [choose(["Thanks, that helps.", "Okay, I'm still learning."]), learnerAsk(lang, raw + partner.id)];
     }
 
-    function socialReply(partner, norm, raw) {
-      if (/\bhow are you\b|\bhow're you\b|\bhow r you\b|\bhow's your day\b|\bhow is your day\b/.test(norm)) {
-        return pick([
-          "I'm doing great, thank you! How about you?",
-          "I'm well, thank you. How about you?",
-          "Doing well today. How are you?"
-        ], norm + partner.id);
-      }
-      if (/what country|where are you|which country|chatting from|where do you live|where you from|you chatting/.test(norm)) {
-        return pick([
-          "I'm from " + placeName(partner) + ".",
-          "I'm chatting from " + placeName(partner) + ".",
-          "I am in " + placeName(partner) + ". Where are you chatting from?"
-        ], partner.country + norm);
-      }
-      if (/your name|who are you/.test(norm)) {
-        return "I'm " + partner.name + ", from " + placeName(partner) + ".";
-      }
-      if (/^(hi|hello|hey|good morning|good afternoon|good evening)\b/.test(norm)) {
-        return pick([
-          "Hello! How are you today?",
-          "Hi! It is nice to meet you. How are you?",
-          "Hello from " + placeName(partner) + ". How is your day?"
-        ], partner.id + norm);
-      }
-      if (/\bfootball\b|\bsoccer\b|\bmatch\b/.test(norm)) {
-        return pick([
-          "I enjoy football too. Which team do you follow?",
-          "Football is a fun topic. I watch it from " + placeName(partner) + ".",
-          "I like a good match. Do you play, or mostly watch?"
-        ], norm);
-      }
-      if (/\bmusic\b|\bsong\b/.test(norm)) {
-        return pick([
-          "Music is a good way to learn words. What do you like listening to?",
-          "I listen to a mix of local and international songs. What about you?",
-          "A song can teach a phrase quickly. Do you have a favourite?"
-        ], norm);
-      }
-      if (/\bfood\b|\beat\b|\bcook\b|\bmeal\b/.test(norm)) {
-        return pick([
-          "Food is my favourite topic. What do you like to eat?",
-          "In " + placeName(partner) + ", meals are a big part of the day. What do you cook?",
-          "I am always happy to talk about food. What did you eat today?"
-        ], norm);
-      }
-      if (/\bstudy\b|\bschool\b|\blearn\b|\bpractis|\bpractice\b/.test(norm)) {
-        return pick([
-          "Studying a little every day helps. What are you practising?",
-          "I like short practice sessions. What are you learning at the moment?",
-          "We can keep this useful. What do you want to practise?"
-        ], norm);
-      }
-      if (/\bweather\b|\brain\b|\bsunny\b|\bsun\b/.test(norm)) {
-        return pick([
-          "The weather changes the mood of the day. What is it like where you are?",
-          "I hope the weather is kind where you are. It varies in " + placeName(partner) + ".",
-          "Is it warm where you are today?"
-        ], norm);
-      }
-      if (/\btravel\b|\bvisit\b|\btrip\b/.test(norm)) {
-        return pick([
-          "Travel makes these chats more fun. Where would you like to go?",
-          "I would like to hear about a place you recommend.",
-          "From " + placeName(partner) + ", I enjoy hearing about other places. Where are you?"
-        ], norm);
-      }
-      if (/\bthank/.test(norm)) {
-        return pick([
-          "You are welcome.",
-          "Happy to help. What else would you like to ask?",
-          "Anytime. Shall we keep going?"
-        ], norm);
-      }
-      if (/\bbye\b|\bgoodbye\b/.test(norm)) {
-        return pick([
-          "Goodbye for now. It was nice chatting.",
-          "Take care. I enjoyed talking with you.",
-          "Bye for now. I hope we can chat again."
-        ], norm);
-      }
-      if (norm) {
-        var bit = raw.replace(/\s+/g, " ").trim();
-        if (bit.length > 90) bit = bit.slice(0, 87) + "...";
-        return pick([
-          "I like that. You said \"" + bit + ".\" Tell me a little more.",
-          "Thanks for sharing. I am " + partner.name + " in " + placeName(partner) + ". What else is new with you?",
-          "That makes sense. How does that feel where you are today?"
-        ], bit);
+    function openAsk() {
+      return follow([
+        "What do you like talking about?",
+        "Anything on your mind?",
+        "What would you like to chat about?",
+        "How is your day going so far?"
+      ]);
+    }
+
+    function topicBank() {
+      return [
+        { re: /\b(music|song|songs|singer|album|playlist|listen|listening)\b/, ack: ["Music is a good way to switch off.", "I listen to a mix of songs too.", "That sounds like a nice soundtrack."], ask: ["What do you like listening to?", "Do you have a favourite song right now?", "Who are you listening to these days?"] },
+        { re: /\b(movie|movies|film|films|series|show|shows|watch|watching)\b/, ack: ["A good story is always nice.", "I like hearing what people watch.", "That sounds relaxing."], ask: ["What have you watched recently?", "Do you prefer films or series?", "Any show you would recommend?"] },
+        { re: /\b(book|books|read|reading|novel)\b/, ack: ["Reading is a calm way to spend time.", "I like a good book too.", "That sounds interesting."], ask: ["What are you reading at the moment?", "Do you prefer stories or true accounts?", "Any book you would recommend?"] },
+        { re: /\b(food|eat|eating|cook|cooking|meal|lunch|dinner|breakfast|hungry)\b/, ack: ["Food is always a good topic.", "Now I'm thinking about a meal.", "That sounds tasty."], ask: ["What do you like to eat?", "What did you have today?", "Do you enjoy cooking?"] },
+        { re: /\b(football|soccer|match|team|sport|sports|game|games)\b/, ack: ["A good match is always fun.", "I like hearing about games.", "Sport is a lively topic."], ask: ["Which team do you follow?", "Do you play, or mostly watch?", "Have you seen a good game lately?"] },
+        { re: /\b(work|working|worked|job|office|shift|colleague|boss)\b/, ack: ["That sounds like a full day.", "Work days can go quickly.", "I hope the day is treating you well."], ask: ["Do you enjoy it?", "What kind of work do you do?", "How is the rest of the day looking?"] },
+        { re: /\b(student|study|studying|school|class|exam|learn|learning|practis|practice|language)\b/, ack: ["That's a good use of the day.", "A little practice goes a long way.", "Learning something new is useful."], ask: ["What are you studying at the moment?", "How is it going so far?", "What would you like to practise?"] },
+        { re: /\b(weather|rain|raining|sunny|cold|hot|warm)\b/, ack: ["It's been pretty calm here today.", "Nice. I like days like that.", "Weather really changes the mood."], ask: ["What's it like where you are?", "Is it warm there today?", "Do you prefer sunny or cool days?"] },
+        { re: /\b(travel|travelling|traveling|visit|trip|holiday|vacation)\b/, ack: ["Travel stories are always interesting.", "I'd like to hear about that.", "A change of place can be refreshing."], ask: ["Where would you like to go?", "Have you been anywhere nice recently?", "What kind of places do you enjoy?"] },
+        { re: /\b(family|friend|friends|mum|mom|dad|brother|sister|parents)\b/, ack: ["That sounds nice.", "Good to hear.", "People close to us matter a lot."], ask: ["How are they doing?", "Do you spend much time together?", "What do you usually do with them?"] },
+        { re: /\b(pet|pets|dog|cat|puppy|kitten)\b/, ack: ["Pets make a home feel warmer.", "That sounds sweet.", "Animals have a lot of personality."], ask: ["What is your pet like?", "Do you have a favourite animal?", "How long have you had them?"] },
+        { re: /\b(hobby|hobbies|free time|weekend)\b/, ack: ["Free time is important.", "That sounds like a good way to unwind.", "Nice."], ask: ["What do you usually do in your free time?", "How do you like to spend a weekend?", "Anything fun planned?"] },
+        { re: /\b(city|town|village|home|house)\b/, ack: ["Home says a lot about a person.", "That sounds like a real place.", "I'd like to picture it."], ask: ["What do you like about where you live?", "Is it busy or quiet there?", "What do people usually do there?"] }
+      ];
+    }
+
+    function topicReply(norm) {
+      var topics = topicBank();
+      for (var i = 0; i < topics.length; i++) {
+        if (topics[i].re.test(norm)) return [choose(topics[i].ack), follow(topics[i].ask)];
       }
       return null;
     }
 
-    function compose(data, raw) {
-      var partner = partnerById(data.partnerId);
-      var norm = raw.toLowerCase().replace(/[!?.,]/g, " ").replace(/\s+/g, " ").trim();
-      if (data.topic === "english" || data.languageId === "en") return socialReply(partner, norm, raw);
-      return learnerReply(data, partner, norm, raw);
+    function socialTurns(partner, norm, raw) {
+      var lastPartner = lastFrom("partner").toLowerCase();
+      var askedWellbeing = /how are you|how's your day|how is your day|how about you|and you|how're you/.test(lastPartner);
+      var userWellbeing = /\b(fine|good|great|well|ok|okay|alright|not bad|tired|busy|sleepy|stressed)\b/.test(norm);
+      var asksBack = /\b(how are you|how're you|how r you|and you|how about you|what about you)\b/.test(norm) || /\byou\?$/.test(String(raw || "").toLowerCase().trim());
+      var shortThanks = /\bthank/.test(norm) && norm.split(" ").length < 6;
+      var shortReply = /^(yes|yeah|yep|no|nope|sure|ok|okay|nice|good|fine|maybe|sometimes|not really|a little|of course)(\s+\w+){0,5}$/.test(norm);
+      var topical = topicReply(norm);
+
+      if (/\b(bye|goodbye|see you|talk later|good night)\b/.test(norm)) {
+        return [choose(["Bye for now. It was nice talking with you.", "Take care. Talk soon.", "Goodbye. I enjoyed this chat."])];
+      }
+      if (shortThanks) {
+        return [choose(["You're welcome.", "Anytime.", "No problem."])];
+      }
+      if (/nice to meet you|pleased to meet/.test(norm)) {
+        return ["Nice to meet you too.", openAsk()];
+      }
+      if (/^(not much|nothing much|nothing|just chilling|just relaxing|same old)( today| really)?$/.test(norm)) {
+        return [choose(["That's okay.", "Fair enough.", "A quiet moment can be nice."]), openAsk()];
+      }
+      if (/^(i am |i'm |im )?(fine|good|great|well|ok|okay|alright|not bad)( thanks| thank you)?$/.test(norm)) {
+        return [choose(["Glad to hear that.", "Nice.", "That's good."]), openAsk()];
+      }
+      if (askedWellbeing && (userWellbeing || asksBack)) {
+        if (/\b(tired|busy|sleepy|stressed)\b/.test(norm)) {
+          return [choose(["Ah, that sounds like a long day.", "Sorry it's been busy.", "I know that feeling."]), follow(["I'm okay here. What would you like to talk about?", "Hope it gets a bit easier later. Anything on your mind?"])];
+        }
+        if (asksBack) {
+          return [choose(["I'm good, thanks.", "I'm well, thank you.", "Doing fine today."]), openAsk()];
+        }
+        return [choose(["Glad to hear that.", "Nice.", "That's good."]), openAsk()];
+      }
+      if (/\bhow are you\b|\bhow're you\b|\bhow r you\b|\bhow's your day\b|\bhow is your day\b/.test(norm)) {
+        if (partnerAsked(/how are you|how about you|how's your day/)) {
+          return [choose(["Still good, thanks.", "Same here, doing well."]), openAsk()];
+        }
+        return [choose(["I'm good, thanks. How about you?", "I'm well, thank you. And you?", "Doing well today. How are you?"])];
+      }
+      if (/what country|where are you|which country|chatting from|where do you live|where you from|you chatting|where are you from/.test(norm)) {
+        return ["I'm in " + placeName(partner) + ".", follow(["Where are you chatting from?", "And you, where are you based?"])];
+      }
+      if (/your name|who are you|what.?s your name/.test(norm)) {
+        return ["I'm " + partner.name + ".", "What's your name?"];
+      }
+      if (/tell me about yourself|what do you like|what are you into/.test(norm)) {
+        return [choose(["I like easy conversation and learning about other places.", "I enjoy chatting, music, and hearing how other people spend their day."]), openAsk()];
+      }
+      if (/\b(i am from|i'm from|i live in|i'm in|im from|im in)\b/.test(norm)) {
+        return [choose(["Oh nice.", "That's interesting.", "Cool."]), follow(["What's it like there today?", "Do you like living there?", "What do you usually do in your free time?"])];
+      }
+      if (/^(hi|hello|hey|good morning|good afternoon|good evening)\b/.test(norm)) {
+        if (session.messages.length > 2) {
+          return [choose(["Hey.", "Hi again.", "Hello."]), openAsk()];
+        }
+        return [choose(["Hi! How are you?", "Hello! Nice to meet you.", "Hey, what would you like to talk about?"])];
+      }
+      if (topical) return topical;
+      if (shortReply && /\?/.test(lastFrom("partner"))) {
+        var lastTopic = topicReply(lastPartner);
+        if (lastTopic) return [choose(["Nice.", "Good to hear.", "I see."]), lastTopic[1]];
+        return [choose(["Nice.", "Good to hear.", "I see."]), openAsk()];
+      }
+      if (/\b(haha|lol|lmao|hehe)\b/.test(norm)) {
+        return [choose(["Haha, fair enough.", "Glad that made you smile."]), openAsk()];
+      }
+      if (/\?$/.test(String(raw || "").trim())) {
+        return [choose(["Good question.", "Let me think about that."]), follow(["What do you think?", "I'd like to hear your view too.", "How would you answer that?"])];
+      }
+      if (norm) {
+        return [choose(["Oh nice.", "I see.", "That sounds good.", "Interesting."]), follow(["Tell me a little more.", "What else is going on?", "How did that go?", "What do you like about that?"])];
+      }
+      return ["I'm here. What would you like to talk about?"];
     }
 
-    function delayFor(text) {
-      if (reduce) return 0;
-      return Math.max(700, Math.min(1400, 600 + String(text || "").length * 12));
+    function composeTurns(data, raw) {
+      var partner = partnerById(data.partnerId);
+      var norm = raw.toLowerCase().replace(/[!?.,]/g, " ").replace(/\s+/g, " ").trim();
+      if (data.topic === "english" || data.languageId === "en") return socialTurns(partner, norm, raw);
+      return learnerTurns(data, partner, norm, raw);
+    }
+
+    function jitter(min, max) {
+      return min + Math.floor(Math.random() * (max - min + 1));
+    }
+
+    function replyPace(text, opening, followUp) {
+      var len = String(text || "").length;
+      if (reduce) {
+        return {
+          notice: followUp ? 280 : opening ? 500 : 350,
+          typing: followUp ? 1100 : 1400,
+          sending: 450
+        };
+      }
+      if (opening) {
+        return {
+          notice: jitter(1200, 1900),
+          typing: jitter(3600, 5400),
+          sending: jitter(900, 1400)
+        };
+      }
+      if (followUp) {
+        return {
+          notice: jitter(650, 1100),
+          typing: Math.max(1800, Math.min(3600, 1600 + len * 35 + jitter(0, 500))),
+          sending: jitter(700, 1100)
+        };
+      }
+      return {
+        notice: jitter(900, 1600),
+        typing: Math.max(3000, Math.min(6800, 2600 + len * 45 + jitter(0, 800))),
+        sending: jitter(850, 1350)
+      };
     }
 
     function showGate() {
@@ -1476,34 +1551,45 @@
       input.focus();
     }
 
-    function enqueuePartner(text, raw) {
-      replyQueue.push({ text: text, raw: raw });
+    function enqueueTurns(parts, opening) {
+      (parts || []).forEach(function (text, index) {
+        if (!text) return;
+        replyQueue.push({ text: text, opening: !!opening && index === 0, followUp: index > 0 });
+      });
       drain();
     }
 
     function drain() {
       if (waitTimer || !replyQueue.length) return;
       var job = replyQueue.shift();
-      typing = true;
-      render();
+      var replyText = job.text;
+      var pace = replyPace(replyText, !!job.opening, !!job.followUp);
       waitTimer = window.setTimeout(function () {
-        waitTimer = 0;
-        typing = false;
-        session.messages.push({ from: "partner", text: job.text || compose(session, job.raw) });
-        save(session);
+        partnerPhase = "typing";
         render();
-        drain();
-        if (!waitTimer && !replyQueue.length && session.sent >= FREE) showGate();
-      }, job.text ? (reduce ? 0 : 800) : delayFor(job.raw));
+        waitTimer = window.setTimeout(function () {
+          partnerPhase = "sending";
+          render();
+          waitTimer = window.setTimeout(function () {
+            waitTimer = 0;
+            partnerPhase = "";
+            session.messages.push({ from: "partner", text: replyText });
+            save(session);
+            render();
+            drain();
+            if (!waitTimer && !replyQueue.length && session.sent >= FREE) showGate();
+          }, pace.sending);
+        }, pace.typing);
+      }, pace.notice);
     }
 
     function queueReply(raw) {
-      enqueuePartner("", raw);
+      enqueueTurns(composeTurns(session, raw), false);
     }
 
     function greet() {
       if (session.messages.length || replyQueue.length || waitTimer) return;
-      enqueuePartner(opening(session, partnerById(session.partnerId)), "");
+      enqueueTurns([opening(session, partnerById(session.partnerId))], true);
     }
 
     var places = window.ImoChatPlaces;
